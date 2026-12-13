@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEON LEXICON — RHRT30300</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #060913;
+      color: #e2e8f0;
+      font-family: system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .panel {
+      width: 100%;
+      max-width: 780px;
+      background: #0c1326;
+      border: 1px solid rgba(0, 243, 255, 0.35);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 0 30px rgba(0, 243, 255, 0.12);
+    }
+    h1 {
+      color: #00f3ff;
+      font-size: 1.4rem;
+      margin-bottom: 6px;
+      letter-spacing: 0.04em;
+    }
+    .sub {
+      color: #94a3b8;
+      font-size: 0.92rem;
+      margin-bottom: 16px;
+    }
+    .card {
+      background: #070b17;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .theme-tag {
+      display: inline-block;
+      font-size: 0.78rem;
+      color: #ffb800;
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+    .clue {
+      font-size: 1.05rem;
+      line-height: 1.5;
+      color: #f8fafc;
+      margin-bottom: 12px;
+    }
+    .choices {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+    button {
+      background: #131d38;
+      color: #f8fafc;
+      border: 1px solid rgba(0, 243, 255, 0.35);
+      border-radius: 8px;
+      padding: 11px 14px;
+      font-size: 0.95rem;
+      cursor: pointer;
+      text-align: left;
+      transition: transform 0.1s, border-color 0.15s, background 0.15s;
+    }
+    button:hover {
+      border-color: #00f3ff;
+      background: #19274b;
+    }
+    .feedback {
+      min-height: 54px;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      line-height: 1.45;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+    .ok { border-color: #39ff14; color: #bbf7d0; }
+    .err { border-color: #ff007f; color: #fbcfe8; }
+    .hud {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      color: #cbd5e1;
+      margin-top: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="panel">
+    <h1>NEON LEXICON — RHRT30300 (Rappel Actif)</h1>
+    <p class="sub">Identifie le bon concept à partir de la définition et évite les pièges fréquents à l'examen.</p>
+
+    <div class="card">
+      <div class="theme-tag" id="themeLabel"></div>
+      <div class="clue" id="clueText"></div>
+      <div class="choices" id="choicesBox"></div>
+    </div>
+
+    <div class="feedback" id="feedbackBox">Sélectionne une réponse pour vérifier ta compréhension.</div>
+
+    <div class="hud">
+      <span id="scoreText">Score : 0</span>
+      <span id="progressText">Question 1 / 6</span>
+      <button id="nextBtn" style="display:none;">Question suivante →</button>
+    </div>
+  </div>
+
+  <script>
+    const ITEMS = [
+      {
+        theme: "Thème 1 — Qu'est-ce que la GRH ?",
+        clue: "Engagement collectif et durable se traduisant par des comportements dépassant les obligations habituelles.",
+        answer: "Mobilisation",
+        trap: "Piège QCM : la motivation est une énergie individuelle, alors que la mobilisation est un engagement collectif durable.",
+        options: ["Mobilisation", "Motivation", "Reconnaissance", "Résultat organisationnel"]
+      },
+      {
+        theme: "Thème 2 — Cadre légal de la GRH",
+        clue: "Fin d'emploi à l'initiative de l'employeur pour un motif économique ou technique (ex. abolition de poste).",
+        answer: "Licenciement",
+        trap: "Piège QCM : le congédiement vise la personne/faute, tandis que le licenciement est économique ou organisationnel.",
+        options: ["Licenciement", "Congédiement", "Démission", "Préavis"]
+      },
+      {
+        theme: "Thème 3 — Gérer dans un environnement syndiqué",
+        clue: "Salarié de l'entreprise élu par ses pairs pour les représenter au quotidien.",
+        answer: "Délégué syndical",
+        trap: "Piège QCM : le permanent syndical relève d'une centrale ou d'un syndicat national, pas du statut quotidien de collègue interne.",
+        options: ["Délégué syndical", "Permanent syndical", "Arbitre de grief", "Conciliateur"]
+      },
+      {
+        theme: "Thème 7 — Développer les compétences",
+        clue: "L'employé connaît la procédure d'un logiciel mais n'arrive pas à l'appliquer en situation réelle.",
+        answer: "Besoin de compétence",
+        trap: "Piège QCM : ici la connaissance existe déjà ; le défi porte sur l'application effective en situation de travail.",
+        options: ["Besoin de compétence", "Besoin de formation", "Savoir théorique", "Rétention des acquis"]
+      },
+      {
+        theme: "Thème 10 — Santé en milieu de travail",
+        clue: "Loi québécoise axée principalement sur la prévention et l'élimination des dangers à la source.",
+        answer: "LSST",
+        trap: "Piège QCM : la LSST cible la prévention, alors que la LATMP porte surtout sur la réparation et l'indemnisation.",
+        options: ["LSST", "LATMP", "Grille ITEM", "Équipement de protection"]
+      },
+      {
+        theme: "Thème 11 — Prévenir et gérer les conflits",
+        clue: "Stratégie visant une solution qui répond le mieux possible aux besoins réels des deux parties.",
+        answer: "Collaboration",
+        trap: "Piège QCM : le compromis repose sur des concessions réciproques, tandis que la collaboration vise à satisfaire les besoins réels.",
+        options: ["Collaboration", "Compromis", "Évitement", "Compétition"]
+      }
+    ];
+
+    let index = 0;
+    let score = 0;
+    let answered = false;
+
+    const themeLabel = document.getElementById("themeLabel");
+    const clueText = document.getElementById("clueText");
+    const choicesBox = document.getElementById("choicesBox");
+    const feedbackBox = document.getElementById("feedbackBox");
+    const scoreText = document.getElementById("scoreText");
+    const progressText = document.getElementById("progressText");
+    const nextBtn = document.getElementById("nextBtn");
+
+    function renderQuestion() {
+      answered = false;
+      nextBtn.style.display = "none";
+      feedbackBox.className = "feedback";
+      feedbackBox.textContent = "Sélectionne une réponse pour vérifier ta compréhension.";
+
+      const item = ITEMS[index];
+      themeLabel.textContent = item.theme;
+      clueText.textContent = item.clue;
+      progressText.textContent = `Question ${index + 1} / ${ITEMS.length}`;
+      choicesBox.innerHTML = "";
+
+      item.options.forEach((opt) => {
+        const btn = document.createElement("button");
+        btn.textContent = opt;
+        btn.onclick = () => checkAnswer(opt, item);
+        choicesBox.appendChild(btn);
+      });
+    }
+
+    function checkAnswer(selected, item) {
+      if (answered) return;
+      answered = true;
+      nextBtn.style.display = "inline-block";
+
+      if (selected === item.answer) {
+        score += 100;
+        scoreText.textContent = `Score : ${score}`;
+        feedbackBox.className = "feedback ok";
+        feedbackBox.textContent = `Exact — ${item.answer}. ${item.trap}`;
+      } else {
+        feedbackBox.className = "feedback err";
+        feedbackBox.textContent = `Réponse attendue : ${item.answer}. ${item.trap}`;
+      }
+    }
+
+    nextBtn.onclick = () => {
+      if (index + 1 < ITEMS.length) {
+        index++;
+        renderQuestion();
+      } else {
+        clueText.textContent = `Session terminée ! Score final : ${score} / ${ITEMS.length * 100}.`;
+        choicesBox.innerHTML = "";
+        nextBtn.style.display = "none";
+        feedbackBox.className = "feedback ok";
+        feedbackBox.textContent = "Recharge la page pour relancer une nouvelle série de rappel actif.";
+      }
+    };
+
+    renderQuestion();
+  </script>
+</body>
+</html>
