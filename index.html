@@ -1,0 +1,994 @@
+<!-- ... existing code ... -->
+        .mode-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+<!-- ... existing code ... -->
+                <div class="mode-card" data-mode="traps">
+                    <div class="mode-title">⚠️ Pièges QCM & Distinctions</div>
+                    <div class="mode-desc">Duel haute tension sur les paires confondues à l'examen (Motivation vs Mobilisation, LSST vs LATMP, BARS/BOS/MBO...).</div>
+                </div>
+                <div class="mode-card" data-mode="link">
+                    <div class="mode-title">🔗 Relier les Concepts</div>
+                    <div class="mode-desc">Connecte 4 sources à 4 cibles/chaînes logiques par faisceaux laser (souris ou touches 1-4 + A-D) : escalier Le Louarn, STAR, ITEM, lois, équités...</div>
+                </div>
+            </div>
+<!-- ... existing code ... -->
+            <div class="controls-info">
+                <div><span class="key-badge">A - Z</span> Rappel Actif & Duel</div>
+                <div><span class="key-badge">1-4</span> / <span class="key-badge">A-D</span> Relier Concepts</div>
+                <div><span class="key-badge">TAB</span> Sonde d'indice (3 paliers)</div>
+                <div><span class="key-badge">ENTRÉE</span> Carte synthèse / suivant</div>
+            </div>
+<!-- ... existing ... -->
+            { theme: 12, star: false, trap: false, word: "CULTURE ORGANISATIONNELLE", clue: "Ensemble des valeurs, normes et comportements partagés dans une organisation." },
+            { theme: 12, star: false, trap: false, word: "OPERATIONNALISATION DE LA STRATEGIE", clue: "Traduction des orientations stratégiques en actions concrètes au quotidien." }
+        ];
+
+        /**
+         * ============================================================================
+         * 1B. BANQUE DE LIENS CONCEPTUELS (« RELIER LES CONCEPTS » — 12 THÈMES)
+         * Chaque ensemble contient 4 paires (Source gauche <-> Cible droite) avec
+         * justification pédagogique et piège QCM associé.
+         * ============================================================================
+         */
+        const LINK_SETS_DATABASE = [
+            {
+                id: "link_t1_le_louarn",
+                theme: 1,
+                star: true,
+                title: "Escalier de Le Louarn (Thème 1)",
+                trapNote: "Piège QCM : Ne pas confondre Résultat RH (employés) et Résultat organisationnel (fonctionnement/service).",
+                pairs: [
+                    { left: "1. Activités RH", right: "Programme de reconnaissance", why: "Première étape : la pratique RH concrète mise en place." },
+                    { left: "2. Résultats RH", right: "Engagement et entraide des employés", why: "Effet direct des pratiques RH sur les comportements des employés." },
+                    { left: "3. Résultats organisationnels", right: "Amélioration de la qualité du service", why: "Effet sur le fonctionnement et la performance opérationnelle." },
+                    { left: "4. Succès à long terme", right: "Fidélisation et attractivité durables", why: "Pérennité et avantage concurrentiel de l'organisation." }
+                ]
+            },
+            {
+                id: "link_t1_acteurs_leviers",
+                theme: 1,
+                star: true,
+                title: "Acteurs, Leviers & Concepts Clés (Thème 1)",
+                trapNote: "Piège QCM : Motivation (individuelle) ≠ Mobilisation (engagement collectif durable).",
+                pairs: [
+                    { left: "Motivation", right: "Énergie individuelle vers un objectif", why: "Poussée interne/individuelle, distincte de l'engagement collectif." },
+                    { left: "Mobilisation", right: "Engagement collectif au-delà des tâches", why: "S'exprime par des comportements mobilisateurs volontaires." },
+                    { left: "Gestionnaire 1er niveau", right: "Encadrement quotidien des équipes", why: "Gère directement au jour le jour, appuyé par le spécialiste RH." },
+                    { left: "Tremblay & Simard", right: "Cohérence avec mission, vision et valeurs", why: "Les leviers de mobilisation doivent s'aligner avec l'orientation stratégique." }
+                ]
+            },
+            {
+                id: "link_t2_fins_emploi",
+                theme: 2,
+                star: true,
+                title: "Fins d'emploi & Cadre légal (Thème 2)",
+                trapNote: "Piège QCM : Abolition de poste = Licenciement (économique/technique), jamais congédiement.",
+                pairs: [
+                    { left: "Congédiement", right: "Motif lié à la personne (faute répétée)", why: "Décision de l'employeur pour un motif personnel/disciplinaire." },
+                    { left: "Licenciement", right: "Motif économique ou abolition de poste", why: "Décision de l'employeur liée à l'organisation du travail ou l'économie." },
+                    { left: "Démission", right: "Départ volontaire à l'initiative du salarié", why: "C'est le salarié qui met fin au contrat de travail." },
+                    { left: "Lien de subordination", right: "Pouvoir de direction et de contrôle", why: "Caractérise le salarié (LNT / CCQ) par rapport au travailleur autonome." }
+                ]
+            },
+            {
+                id: "link_t2_lois_notions",
+                theme: 2,
+                star: true,
+                title: "Lois & Mécanismes juridiques (Thème 2)",
+                trapNote: "Piège QCM : Une entente privée ne peut déroger à une règle d'ordre public dans un sens moins favorable.",
+                pairs: [
+                    { left: "LNT", right: "Conditions minimales (seuil 3 mois service)", why: "Établit les normes minimales de travail applicables." },
+                    { left: "Ordre public", right: "Règle impérative sans dérogation défavorable", why: "Protège le plancher minimal prévu par la loi." },
+                    { left: "Charte des droits", right: "Protection contre la discrimination", why: "Interdit les distinctions fondées sur des motifs protégés." },
+                    { left: "Accommodement", right: "Adaptation liée à un droit protégé", why: "Ajustement raisonnable selon les conditions légales applicables." }
+                ]
+            },
+            {
+                id: "link_t3_syndicat_roles",
+                theme: 3,
+                star: true,
+                title: "Acteurs & Moyens d'action syndicaux (Thème 3)",
+                trapNote: "Piège QCM : Permanent syndical (centrale/externe) ≠ Délégué syndical (salarié de l'entreprise).",
+                pairs: [
+                    { left: "Permanent syndical", right: "Expertise d'une centrale ou syndicat national", why: "Employé syndical externe apportant un soutien spécialisé." },
+                    { left: "Délégué syndical", right: "Salarié élu représentant ses pairs au quotidien", why: "Collègue de l'entreprise actif sur le terrain." },
+                    { left: "Grève", right: "Arrêt concerté du travail par les salariés", why: "Moyen de pression collectif à l'initiative des salariés." },
+                    { left: "Lock-out", right: "Refus de fournir du travail par l'employeur", why: "Moyen de pression utilisé par l'employeur." }
+                ]
+            },
+            {
+                id: "link_t3_reglement_negociation",
+                theme: 3,
+                star: true,
+                title: "Mécanismes de règlement & Négociation (Thème 3)",
+                trapNote: "Piège QCM : Conciliation = aider à trouver une entente ; Arbitrage = un arbitre tranche le différend.",
+                pairs: [
+                    { left: "Grief", right: "Mésentente sur la convention collective", why: "Porte sur l'interprétation ou l'application de la convention." },
+                    { left: "Conciliation", right: "Tiers aidant les parties à s'entendre", why: "Facilite le consensus sans imposer de sentence." },
+                    { left: "Arbitrage de grief", right: "Arbitre tranchant un différend conventionnel", why: "Décision arbitrale rendue pour trancher le litige." },
+                    { left: "Accréditation", right: "Reconnaissance légale du syndicat", why: "Confère la représentation légale d'un groupe de salariés." }
+                ]
+            },
+            {
+                id: "link_t4_planification_dotation",
+                theme: 4,
+                star: true,
+                title: "Planification des effectifs & Dotation (Thème 4)",
+                trapNote: "Piège QCM : Un diplôme est un indicateur de compétence, pas la compétence elle-même.",
+                pairs: [
+                    { left: "Planification quantitative", right: "Nombre d'employés nécessaires vs disponibles", why: "Écart = Besoins - Disponibilités (déficit ou surplus)." },
+                    { left: "Planification qualitative", right: "Caractéristiques des emplois et compétences", why: "Définit les exigences qualitatives des postes." },
+                    { left: "Description de poste", right: "Tâches et responsabilités de l'emploi", why: "Décrit le travail à accomplir (vs profil de compétences)." },
+                    { left: "Indicateur de compétence", right: "Diplôme ou expérience servant d'indice", why: "Permet d'apprécier une compétence sans s'y réduire." }
+                ]
+            },
+            {
+                id: "link_t4_reconciliation",
+                theme: 4,
+                star: false,
+                title: "Écarts & Actions de réconciliation (Thème 4)",
+                trapNote: "Piège QCM : Déficit = Besoins > Disponibilités ; Surplus = Disponibilités > Besoins.",
+                pairs: [
+                    { left: "Déficit de personnel", right: "Recrutement ou heures supplémentaires", why: "Compense un manque d'effectifs par rapport aux besoins." },
+                    { left: "Surplus de personnel", right: "Congés sans solde volontaires ou licenciements", why: "Réduit un excédent d'effectifs de façon ciblée." },
+                    { left: "Recrutement", right: "Attirer un bassin de candidats qualifiés", why: "Étape d'attraction avant l'évaluation/sélection." },
+                    { left: "Mobilité interne", right: "Déplacement vers d'autres postes internes", why: "Réaffecte des ressources déjà présentes dans l'organisation." }
+                ]
+            },
+            {
+                id: "link_t5_star_tests",
+                theme: 5,
+                star: true,
+                title: "Méthode STAR & Outils de sélection (Thème 5)",
+                trapNote: "Piège QCM : Question comportementale = passé vécu (STAR) ; Question situationnelle = hypothétique.",
+                pairs: [
+                    { left: "S - T - A - R", right: "Situation, Tâche, Actions, Résultat", why: "Structure une réponse comportementale ancrée dans le vécu." },
+                    { left: "Question comportementale", right: "Expérience passée pour évaluer les actes", why: "S'appuie sur des comportements réels déjà démontrés." },
+                    { left: "Test de performance", right: "Réalisation concrète d'une tâche du poste", why: "Évalue l'exécution pratique (ex. réaction face à un client)." },
+                    { left: "Accueil vs Intégration", right: "1re journée vs semaines et mois suivants", why: "L'intégration prolonge l'accueil par l'adaptation durable." }
+                ]
+            },
+            {
+                id: "link_t6_equites",
+                theme: 6,
+                star: true,
+                title: "Les 4 Équités & Rémunération (Thème 6)",
+                trapNote: "Piège QCM : Évaluation des emplois = valeur du poste ; Évaluation de la performance = contribution de la personne.",
+                pairs: [
+                    { left: "Équité interne", right: "Valeur relative des postes dans l'entreprise", why: "Compare les emplois internes (ex. comptable vs technicien)." },
+                    { left: "Équité externe", right: "Comparaison avec le marché du travail", why: "S'appuie notamment sur les enquêtes salariales." },
+                    { left: "Équité individuelle", right: "Contribution personnelle (ex. au mérite)", why: "Différencie selon la performance ou l'apport individuel." },
+                    { left: "Équité collective", right: "Résultats d'équipe (ex. prime d'équipe)", why: "Récompense la contribution ou le succès collectif." }
+                ]
+            },
+            {
+                id: "link_t7_competences_diagnostic",
+                theme: 7,
+                star: true,
+                title: "Diagnostic Compétences & Formation (Thème 7)",
+                trapNote: "Piège QCM : Sait la procédure mais ne l'applique pas = Besoin de compétence (pas de formation).",
+                pairs: [
+                    { left: "Jamais appris le logiciel", right: "Besoin de formation", why: "Manque de savoir ou savoir-faire initial à acquérir." },
+                    { left: "Connaît mais n'applique pas", right: "Besoin de compétence", why: "Difficulté à mobiliser/appliquer en situation réelle." },
+                    { left: "Application au travail réel", right: "Transfert des apprentissages", why: "Utilisation concrète des acquis après la formation." },
+                    { left: "Syndrome du crocodile", right: "Exigences croissantes vs compétences figées", why: "L'écart s'élargit sans développement continu." }
+                ]
+            },
+            {
+                id: "link_t8_bars_bos_mbo",
+                theme: 8,
+                star: true,
+                title: "Outils d'évaluation & SMART (Thème 8)",
+                trapNote: "Piège QCM : BARS = qualité du comportement ; BOS = fréquence ; MBO = atteinte des résultats.",
+                pairs: [
+                    { left: "BARS", right: "Qualité du comportement (« Comment agit-il ? »)", why: "Échelle d'ancrage comportemental par niveau de qualité." },
+                    { left: "BOS", right: "Fréquence du comportement (« À quelle fréquence ? »)", why: "Mesure la régularité d'apparition d'un comportement." },
+                    { left: "MBO", right: "Atteinte des résultats fixés d'avance", why: "Évalue l'objectif final plutôt que le comportement seul." },
+                    { left: "Objectif SMART", right: "Spécifique, Mesurable, Atteignable, Réaliste, Temporel", why: "Cadre de formulation d'objectifs clairs et datés." }
+                ]
+            },
+            {
+                id: "link_t9_difficile_gradation",
+                theme: 9,
+                star: true,
+                title: "Employés & Gradation disciplinaire (Thème 9)",
+                trapNote: "Piège QCM : Employé en difficulté = temporaire + bonne foi ; Employé difficile = persistant + perturbation.",
+                pairs: [
+                    { left: "Employé en difficulté", right: "Problème temporaire + bonne foi + soutien", why: "Nécessite accompagnement et aide plutôt que sanction dure." },
+                    { left: "Employé difficile", right: "Comportement persistant perturbant l'équipe", why: "Appelle un recadrage structuré et une gestion disciplinaire." },
+                    { left: "Gradation des sanctions", right: "Verbal → Écrit → Suspension → Congédiement", why: "Progression illustrative adaptée à la gravité et aux faits." },
+                    { left: "Proportionnalité", right: "Sévérité adaptée à la gravité du manquement", why: "Évite les mesures disproportionnées ou arbitraires." }
+                ]
+            },
+            {
+                id: "link_t10_sst_lois_item",
+                theme: 10,
+                star: true,
+                title: "SST : LSST, LATMP & Grille ITEM (Thème 10)",
+                trapNote: "Piège QCM : LSST = Prévention ; LATMP = Réparation et indemnisation des lésions.",
+                pairs: [
+                    { left: "LSST", right: "Prévention des accidents et dangers", why: "Axée principalement sur la prévention en amont." },
+                    { left: "LATMP", right: "Réparation, indemnisation et réadaptation", why: "Prend en charge les conséquences des lésions professionnelles." },
+                    { left: "Grille ITEM", right: "Individu, Tâches, Environnement, Matériel", why: "Outil d'analyse systématique des causes d'un incident." },
+                    { left: "Danger vs Risque", right: "Source de dommage vs probabilité × gravité", why: "Le danger est la source ; le risque est l'exposition/possibilité." }
+                ]
+            },
+            {
+                id: "link_t11_conflits_strategies",
+                theme: 11,
+                star: true,
+                title: "Stratégies de gestion des conflits (Thème 11)",
+                trapNote: "Piège QCM : Compromis = concessions mutuelles ; Collaboration = répondre aux besoins réels des deux parties.",
+                pairs: [
+                    { left: "Compromis", right: "Concessions réciproques des deux parties", why: "Chacun cède une partie de sa position." },
+                    { left: "Collaboration", right: "Réponse aux besoins réels de chacun", why: "Recherche intégrative visant un bénéfice mutuel." },
+                    { left: "Compétition", right: "Privilégier ses propres intérêts (rapport de force)", why: "Approche unilatérale centrée sur sa propre victoire." },
+                    { left: "Évitement", right: "Ne pas traiter directement le conflit", why: "Peut enclencher un cycle d'évitement si les tensions persistent." }
+                ]
+            },
+            {
+                id: "link_t12_indicateurs_rh",
+                theme: 12,
+                star: true,
+                title: "Efficacité, Efficience & Impact RH (Thème 12)",
+                trapNote: "Piège QCM : Passer de 10 % à 5 % d'absentéisme = -5 points de % (ou réduction relative de 50 %).",
+                pairs: [
+                    { left: "Efficacité", right: "Degré d'atteinte de l'objectif RH visé", why: "Répond à : l'objectif fixé est-il atteint ?" },
+                    { left: "Efficience", right: "Résultats obtenus vs ressources utilisées", why: "Mesuré ex. par le coût par embauche ou le temps pour pourvoir." },
+                    { left: "Impact", right: "Effet sur les résultats organisationnels", why: "Observe l'incidence sur la performance globale/productivité." },
+                    { left: "Benchmark", right: "Référence externe de comparaison", why: "Permet de situer ses indicateurs face à l'industrie." }
+                ]
+            }
+        ];
+
+        /**
+         * Normalise un caractère ou une chaîne pour ignorer les accents/cédilles et unifier espaces/tirets
+<!-- ... existing code ... -->
+        const state = {
+            running: false,
+            mode: 'priority', // 'priority' | 'all' | 'traps' | 'link'
+            themeFilter: 'all',
+            activePool: [],
+            activeLinkPool: [],
+            score: 0,
+            wave: 1,
+            shield: 100,
+            maxShield: 100,
+            combo: 1,
+            maxCombo: 1,
+            overdrive: 0,
+            enemies: [],
+            lockedEnemy: null,
+            linkBoard: null, // État interactif du mode 'Relier les Concepts'
+            lasers: [],
+            particles: [],
+            floatingTexts: [],
+            shockwaves: [],
+            spawnTimer: 0,
+            spawnInterval: 2.9,
+            enemiesSpawnedInWave: 0,
+            enemiesPerWave: 5,
+            bossActive: false,
+            screenShake: 0,
+            gridOffset: 0,
+            turretAngle: -Math.PI / 2,
+            turretRecoil: 0,
+            startTime: 0,
+            correctKeystrokes: 0,
+            totalKeystrokes: 0,
+            wordHistory: new Map(),
+            usedWords: new Set(),
+            usedLinkSetIds: new Set()
+        };
+<!-- ... existing code ... -->
+        function getFilteredPool() {
+            return RHRT_DATABASE.filter(item => {
+                if (state.themeFilter === '1-4' && (item.theme < 1 || item.theme > 4)) return false;
+                if (state.themeFilter === '5-8' && (item.theme < 5 || item.theme > 8)) return false;
+                if (state.themeFilter === '9-12' && (item.theme < 9 || item.theme > 12)) return false;
+                if (!['all', '1-4', '5-8', '9-12'].includes(state.themeFilter)) {
+                    if (item.theme !== parseInt(state.themeFilter, 10)) return false;
+                }
+
+                if (state.mode === 'priority') return item.star;
+                if (state.mode === 'traps') return item.trap;
+                return true;
+            });
+        }
+
+        function getFilteredLinkSets() {
+            const matches = LINK_SETS_DATABASE.filter(set => {
+                if (state.themeFilter === '1-4' && (set.theme < 1 || set.theme > 4)) return false;
+                if (state.themeFilter === '5-8' && (set.theme < 5 || set.theme > 8)) return false;
+                if (state.themeFilter === '9-12' && (set.theme < 9 || set.theme > 12)) return false;
+                if (!['all', '1-4', '5-8', '9-12'].includes(state.themeFilter)) {
+                    if (set.theme !== parseInt(state.themeFilter, 10)) return false;
+                }
+                return true;
+            });
+            return matches.length > 0 ? matches : LINK_SETS_DATABASE;
+        }
+
+        function refreshPoolPreview() {
+            if (state.mode === 'link') {
+                const sets = getFilteredLinkSets();
+                poolCountBadge.textContent = `${sets.length} ensembles de liens (${sets.length * 4} paires)`;
+            } else {
+                const pool = getFilteredPool();
+                poolCountBadge.textContent = `${pool.length} notions ciblées`;
+            }
+        }
+        refreshPoolPreview();
+<!-- ... existing code ... -->
+        function spawnFloatingText(x, y, text, color = '#00f3ff', scale = 1) {
+            state.floatingTexts.push({
+                x,
+                y,
+                vy: -46,
+                text,
+                color,
+                scale,
+                alpha: 1,
+                life: 1.2
+            });
+        }
+
+        function spawnExplosion(x, y, color, count = 26) {
+            for (let i = 0; i < count; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = 60 + Math.random() * 230;
+                state.particles.push({
+                    x,
+                    y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    size: 2 + Math.random() * 3.5,
+                    color,
+                    alpha: 1,
+                    decay: 1.2 + Math.random() * 1.1
+                });
+            }
+        }
+
+        /**
+         * ============================================================================
+         * 4B. MOTEUR DU MODE « RELIER LES CONCEPTS » (SYNAPSES & FAISCEAUX LASER)
+         * ============================================================================
+         */
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function createLinkBoard() {
+            const pool = state.activeLinkPool.length > 0 ? state.activeLinkPool : LINK_SETS_DATABASE;
+            let available = pool.filter(s => !state.usedLinkSetIds.has(s.id));
+            if (available.length === 0) {
+                state.usedLinkSetIds.clear();
+                available = pool;
+            }
+            const setData = available[Math.floor(Math.random() * available.length)];
+            state.usedLinkSetIds.add(setData.id);
+
+            const rightOrder = shuffleArray(setData.pairs.map((p, idx) => ({
+                pairIndex: idx,
+                text: p.right,
+                matched: false
+            })));
+
+            const leftNodes = setData.pairs.map((p, idx) => ({
+                pairIndex: idx,
+                keyLabel: String(idx + 1),
+                text: p.left,
+                matched: false,
+                rect: null
+            }));
+
+            const rightNodes = rightOrder.map((rItem, rIdx) => ({
+                pairIndex: rItem.pairIndex,
+                keyLabel: ['A', 'B', 'C', 'D'][rIdx],
+                text: rItem.text,
+                matched: false,
+                rect: null
+            }));
+
+            state.linkBoard = {
+                setData,
+                leftNodes,
+                rightNodes,
+                selectedLeftIdx: null,
+                connections: [], // { leftIdx, rightIdx, valid, alpha, why }
+                errorFlash: null, // { leftIdx, rightIdx, reason, timer }
+                completedTimer: 0
+            };
+        }
+
+        function computeLinkBoardLayout() {
+            if (!state.linkBoard) return;
+            const board = state.linkBoard;
+            const usableTop = 76;
+            const usableBottom = height - 98;
+            const usableHeight = Math.max(260, usableBottom - usableTop);
+
+            const colWidth = Math.min(340, Math.max(150, width * 0.36));
+            const gap = Math.min(150, Math.max(48, width * 0.12));
+            const totalW = colWidth * 2 + gap;
+            const startX = Math.max(12, (width - totalW) / 2);
+            const leftX = startX;
+            const rightX = startX + colWidth + gap;
+
+            const rowCount = 4;
+            const rowGap = 14;
+            const cardHeight = Math.min(82, Math.max(54, (usableHeight - 44 - rowGap * (rowCount - 1)) / rowCount));
+            const listTop = usableTop + 34;
+
+            for (let i = 0; i < rowCount; i++) {
+                const y = listTop + i * (cardHeight + rowGap);
+                board.leftNodes[i].rect = { x: leftX, y, w: colWidth, h: cardHeight };
+                board.rightNodes[i].rect = { x: rightX, y, w: colWidth, h: cardHeight };
+            }
+        }
+
+        function attemptLinkPair(leftIdx, rightIdx) {
+            const board = state.linkBoard;
+            if (!board) return;
+            const lNode = board.leftNodes[leftIdx];
+            const rNode = board.rightNodes[rightIdx];
+            if (!lNode || !rNode || lNode.matched || rNode.matched) return;
+
+            state.totalKeystrokes++;
+            const turretX = width / 2;
+            const turretY = height - 54;
+            const lCenterX = lNode.rect.x + lNode.rect.w;
+            const lCenterY = lNode.rect.y + lNode.rect.h / 2;
+            const rCenterX = rNode.rect.x;
+            const rCenterY = rNode.rect.y + rNode.rect.h / 2;
+
+            if (lNode.pairIndex === rNode.pairIndex) {
+                // Connexion valide !
+                state.correctKeystrokes++;
+                lNode.matched = true;
+                rNode.matched = true;
+                board.selectedLeftIdx = null;
+
+                const pairInfo = board.setData.pairs[lNode.pairIndex];
+                board.connections.push({
+                    x1: lCenterX,
+                    y1: lCenterY,
+                    x2: rCenterX,
+                    y2: rCenterY,
+                    valid: true,
+                    alpha: 1
+                });
+
+                state.lasers.push({
+                    x1: turretX,
+                    y1: turretY,
+                    x2: (lCenterX + rCenterX) / 2,
+                    y2: (lCenterY + rCenterY) / 2,
+                    color: '#39ff14',
+                    alpha: 1
+                });
+
+                sound.playLaser(state.combo);
+                spawnExplosion((lCenterX + rCenterX) / 2, (lCenterY + rCenterY) / 2, '#39ff14', 18);
+
+                state.combo = Math.min(10, state.combo + 1);
+                state.maxCombo = Math.max(state.maxCombo, state.combo);
+                const pts = (board.setData.star ? 140 : 100) * state.combo;
+                state.score += pts;
+                state.overdrive = Math.min(100, state.overdrive + 14);
+
+                const codexKey = `${lNode.text} → ${rNode.text}`;
+                state.wordHistory.set(codexKey, {
+                    theme: board.setData.theme,
+                    star: board.setData.star,
+                    word: codexKey,
+                    clue: pairInfo.why,
+                    trapNote: board.setData.trapNote || '',
+                    status: 'mastered'
+                });
+
+                spawnFloatingText((lCenterX + rCenterX) / 2, lCenterY - 12, `+${pts} SYNAPSE`, '#39ff14', 1.0);
+                updateHUD();
+
+                // Vérifier si les 4 paires du plateau sont reliées
+                if (board.leftNodes.every(n => n.matched) && board.completedTimer === 0) {
+                    board.completedTimer = 1.05;
+                    sound.playExplosion(false);
+                    showLearningToast({
+                        theme: board.setData.theme,
+                        star: board.setData.star,
+                        word: board.setData.title,
+                        clue: `${board.setData.pairs.length} liens conceptuels validés avec succès.`,
+                        trapNote: board.setData.trapNote || ''
+                    });
+                }
+            } else {
+                // Mauvaise connexion : mise en évidence + explication + répétition espacée
+                registerMiss();
+                const expectedPair = board.setData.pairs[lNode.pairIndex];
+                const reasonText = `Lien incorrect : "${lNode.text}" se relie à "${expectedPair.right}" (${expectedPair.why})`;
+
+                board.errorFlash = {
+                    leftIdx,
+                    rightIdx,
+                    reason: reasonText,
+                    timer: 1.9
+                };
+                board.selectedLeftIdx = null;
+
+                // Ajouter la paire manquée en "À revoir" dans le Codex et reprogrammer l'ensemble plus tard
+                const codexKey = `${lNode.text} → ${expectedPair.right}`;
+                if (!state.wordHistory.has(codexKey)) {
+                    state.wordHistory.set(codexKey, {
+                        theme: board.setData.theme,
+                        star: board.setData.star,
+                        word: codexKey,
+                        clue: expectedPair.why,
+                        trapNote: board.setData.trapNote || reasonText,
+                        status: 'missed'
+                    });
+                }
+
+                // Répétition espacée : retirer l'ensemble des ensembles déjà vus pour qu'il revienne rapidement
+                state.usedLinkSetIds.delete(board.setData.id);
+            }
+        }
+
+        function handleLinkCanvasClick(clientX, clientY) {
+            if (!state.running || state.mode !== 'link' || !state.linkBoard) return;
+            sound.init();
+            const rect = canvas.getBoundingClientRect();
+            const x = clientX - rect.left;
+            const y = clientY - rect.top;
+            const board = state.linkBoard;
+
+            // Clic sur colonne gauche (1-4)
+            for (let i = 0; i < board.leftNodes.length; i++) {
+                const n = board.leftNodes[i];
+                if (n.matched || !n.rect) continue;
+                if (x >= n.rect.x && x <= n.rect.x + n.rect.w && y >= n.rect.y && y <= n.rect.y + n.rect.h) {
+                    board.selectedLeftIdx = board.selectedLeftIdx === i ? null : i;
+                    sound.playLaser(1);
+                    return;
+                }
+            }
+
+            // Clic sur colonne droite (A-D)
+            for (let j = 0; j < board.rightNodes.length; j++) {
+                const r = board.rightNodes[j];
+                if (r.matched || !r.rect) continue;
+                if (x >= r.rect.x && x <= r.rect.x + r.rect.w && y >= r.rect.y && y <= r.rect.y + r.rect.h) {
+                    if (board.selectedLeftIdx !== null) {
+                        attemptLinkPair(board.selectedLeftIdx, j);
+                    } else {
+                        // Si aucune gauche sélectionnée, sélectionner automatiquement le premier nœud gauche libre
+                        const firstFreeLeft = board.leftNodes.findIndex(ln => !ln.matched);
+                        if (firstFreeLeft !== -1) {
+                            attemptLinkPair(firstFreeLeft, j);
+                        }
+                    }
+                    return;
+                }
+            }
+        }
+
+        function handleLinkKey(key) {
+            const board = state.linkBoard;
+            if (!board) return false;
+            const upper = key.toUpperCase();
+
+            // Touches 1-4 sélectionnent la source de gauche
+            if (['1', '2', '3', '4'].includes(upper)) {
+                const idx = parseInt(upper, 10) - 1;
+                if (board.leftNodes[idx] && !board.leftNodes[idx].matched) {
+                    board.selectedLeftIdx = idx;
+                    sound.playLaser(1);
+                }
+                return true;
+            }
+
+            // Touches A-D relient à la cible de droite
+            if (['A', 'B', 'C', 'D'].includes(upper)) {
+                const rIdx = ['A', 'B', 'C', 'D'].indexOf(upper);
+                if (board.rightNodes[rIdx] && !board.rightNodes[rIdx].matched) {
+                    const leftIdx = board.selectedLeftIdx !== null
+                        ? board.selectedLeftIdx
+                        : board.leftNodes.findIndex(n => !n.matched);
+                    if (leftIdx !== -1) {
+                        attemptLinkPair(leftIdx, rIdx);
+                    }
+                }
+                return true;
+            }
+
+            return false;
+        }
+<!-- ... existing code ... -->
+        function update(dt) {
+            if (!state.running) return;
+
+            state.gridOffset = (state.gridOffset + dt * 42) % 50;
+            if (state.screenShake > 0) state.screenShake = Math.max(0, state.screenShake - dt * 45);
+            if (state.turretRecoil > 0) state.turretRecoil = Math.max(0, state.turretRecoil - dt * 35);
+
+            // Mise à jour spécifique au mode « Relier les Concepts »
+            if (state.mode === 'link') {
+                computeLinkBoardLayout();
+                const board = state.linkBoard;
+                if (board) {
+                    if (board.errorFlash) {
+                        board.errorFlash.timer -= dt;
+                        if (board.errorFlash.timer <= 0) {
+                            board.errorFlash = null;
+                        }
+                    }
+                    if (board.completedTimer > 0) {
+                        board.completedTimer -= dt;
+                        if (board.completedTimer <= 0) {
+                            state.wave++;
+                            updateHUD();
+                            spawnFloatingText(width / 2, height * 0.22, `SYNAPSES VAGUE ${state.wave} VALIDÉES !`, '#00f3ff', 1.2);
+                            createLinkBoard();
+                            computeLinkBoardLayout();
+                        }
+                    }
+                }
+            } else {
+                const firewallY = height - 88;
+                if (!state.bossActive) {
+                    if (state.enemiesSpawnedInWave < state.enemiesPerWave) {
+                        state.spawnTimer -= dt;
+                        if (state.spawnTimer <= 0) {
+                            spawnEnemy(false);
+                            state.enemiesSpawnedInWave++;
+                            state.spawnTimer = Math.max(1.4, state.spawnInterval - (state.wave - 1) * 0.14);
+                        }
+                    } else if (state.enemies.length === 0) {
+                        state.wave++;
+                        state.enemiesSpawnedInWave = 0;
+                        state.enemiesPerWave = 4 + state.wave * 2;
+                        updateHUD();
+
+                        state.shield = Math.min(state.maxShield, state.shield + 15);
+                        spawnFloatingText(width / 2, height * 0.35, `VAGUE ${state.wave} // BOUCLIER +15%`, '#00f3ff', 1.3);
+
+                        if (state.wave % 3 === 0) {
+                            spawnEnemy(true);
+                        } else {
+                            state.spawnTimer = 1.0;
+                        }
+                    }
+                }
+
+                // Mise à jour des drones
+                for (let i = state.enemies.length - 1; i >= 0; i--) {
+                    const e = state.enemies[i];
+                    e.y += e.vy * dt;
+                    e.x += e.vx * dt;
+                    e.rotation += dt * (e.isBoss ? 0.5 : 1.3);
+                    if (e.hitFlash > 0) e.hitFlash = Math.max(0, e.hitFlash - dt * 4);
+
+                    if (e.y + e.radius >= firewallY) {
+                        sound.playShieldHit();
+                        state.screenShake = 18;
+                        spawnExplosion(e.x, firewallY, '#ff007f', 32);
+
+                        const damage = e.isBoss ? 50 : 20;
+                        state.shield = Math.max(0, state.shield - damage);
+                        state.combo = 1;
+
+                        if (!state.wordHistory.has(e.word)) {
+                            state.wordHistory.set(e.word, {
+                                ...e.itemData,
+                                status: 'missed'
+                            });
+                        }
+
+                        spawnFloatingText(e.x, firewallY - 25, `-${damage}% (${e.word})`, '#ff007f', 1.0);
+
+                        if (state.lockedEnemy === e) state.lockedEnemy = null;
+                        if (e.isBoss) state.bossActive = false;
+                        state.enemies.splice(i, 1);
+                        updateHUD();
+
+                        if (state.shield <= 0) {
+                            triggerGameOver();
+                            return;
+                        }
+                    }
+                }
+            }
+<!-- ... existing code ... -->
+        function drawLinkBoard() {
+            if (!state.linkBoard) return;
+            computeLinkBoardLayout();
+            const board = state.linkBoard;
+            const { leftNodes, rightNodes, selectedLeftIdx, connections, errorFlash, setData } = board;
+
+            ctx.save();
+
+            // En-tête de l'ensemble conceptuel
+            ctx.textAlign = 'center';
+            ctx.font = '800 13px "Orbitron", sans-serif';
+            ctx.fillStyle = '#00f3ff';
+            ctx.fillText(
+                `${setData.star ? '★ ' : ''}${setData.title.toUpperCase()} — RELIEZ GAUCHE [1-4] À DROITE [A-D]`,
+                width / 2,
+                92
+            );
+
+            // Faisceaux laser de connexion déjà validés
+            connections.forEach(conn => {
+                ctx.save();
+                ctx.strokeStyle = '#39ff14';
+                ctx.lineWidth = 3.5;
+                ctx.shadowColor = '#39ff14';
+                ctx.shadowBlur = 14;
+                ctx.beginPath();
+                ctx.moveTo(conn.x1, conn.y1);
+                const midX = (conn.x1 + conn.x2) / 2;
+                ctx.bezierCurveTo(midX, conn.y1, midX, conn.y2, conn.x2, conn.y2);
+                ctx.stroke();
+                ctx.restore();
+            });
+
+            // Faisceau d'erreur temporaire en magenta/rouge
+            if (errorFlash) {
+                const lRect = leftNodes[errorFlash.leftIdx]?.rect;
+                const rRect = rightNodes[errorFlash.rightIdx]?.rect;
+                if (lRect && rRect) {
+                    ctx.save();
+                    ctx.strokeStyle = '#ff007f';
+                    ctx.lineWidth = 3.5;
+                    ctx.setLineDash([8, 6]);
+                    ctx.shadowColor = '#ff007f';
+                    ctx.shadowBlur = 14;
+                    ctx.beginPath();
+                    ctx.moveTo(lRect.x + lRect.w, lRect.y + lRect.h / 2);
+                    ctx.lineTo(rRect.x, rRect.y + rRect.h / 2);
+                    ctx.stroke();
+                    ctx.restore();
+                }
+            }
+
+            // Dessiner les 4 cartes sources (Gauche : 1-4)
+            leftNodes.forEach((node, idx) => {
+                const r = node.rect;
+                if (!r) return;
+                const isSelected = selectedLeftIdx === idx;
+                const isError = errorFlash && errorFlash.leftIdx === idx;
+
+                ctx.save();
+                ctx.fillStyle = node.matched
+                    ? 'rgba(57, 255, 20, 0.14)'
+                    : (isError ? 'rgba(255, 0, 127, 0.2)' : (isSelected ? 'rgba(0, 243, 255, 0.22)' : 'rgba(10, 16, 34, 0.92)'));
+                ctx.strokeStyle = node.matched
+                    ? '#39ff14'
+                    : (isError ? '#ff007f' : (isSelected ? '#00f3ff' : 'rgba(0, 243, 255, 0.45)'));
+                ctx.lineWidth = isSelected || isError || node.matched ? 2.5 : 1.5;
+                ctx.beginPath();
+                ctx.roundRect(r.x, r.y, r.w, r.h, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                // Badge touche [1-4]
+                ctx.fillStyle = node.matched ? '#39ff14' : '#00f3ff';
+                ctx.font = '800 12px "Orbitron", sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText(`[${node.keyLabel}]`, r.x + 10, r.y + 20);
+
+                // Texte du concept source
+                ctx.fillStyle = node.matched ? '#a7f3d0' : '#ffffff';
+                ctx.font = '700 12px "JetBrains Mono", monospace';
+                const lines = wrapClueText(node.text, Math.max(20, Math.floor((r.w - 24) / 7.5)));
+                lines.forEach((ln, li) => {
+                    ctx.fillText(ln, r.x + 10, r.y + 37 + li * 15);
+                });
+                ctx.restore();
+            });
+
+            // Dessiner les 4 cartes cibles (Droite : A-D)
+            rightNodes.forEach((node, idx) => {
+                const r = node.rect;
+                if (!r) return;
+                const isError = errorFlash && errorFlash.rightIdx === idx;
+
+                ctx.save();
+                ctx.fillStyle = node.matched
+                    ? 'rgba(57, 255, 20, 0.14)'
+                    : (isError ? 'rgba(255, 0, 127, 0.2)' : 'rgba(10, 16, 34, 0.92)');
+                ctx.strokeStyle = node.matched
+                    ? '#39ff14'
+                    : (isError ? '#ff007f' : 'rgba(255, 184, 0, 0.5)');
+                ctx.lineWidth = isError || node.matched ? 2.5 : 1.5;
+                ctx.beginPath();
+                ctx.roundRect(r.x, r.y, r.w, r.h, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                // Badge touche [A-D]
+                ctx.fillStyle = node.matched ? '#39ff14' : '#ffb800';
+                ctx.font = '800 12px "Orbitron", sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText(`[${node.keyLabel}]`, r.x + 10, r.y + 20);
+
+                // Texte de la cible / conséquence / définition
+                ctx.fillStyle = node.matched ? '#a7f3d0' : '#e2e8f0';
+                ctx.font = '600 12px "JetBrains Mono", monospace';
+                const lines = wrapClueText(node.text, Math.max(20, Math.floor((r.w - 24) / 7.5)));
+                lines.forEach((ln, li) => {
+                    ctx.fillText(ln, r.x + 10, r.y + 37 + li * 15);
+                });
+                ctx.restore();
+            });
+
+            // Message explicatif en cas d'erreur de liaison
+            if (errorFlash) {
+                const bannerW = Math.min(760, width - 24);
+                const bannerX = (width - bannerW) / 2;
+                const bannerY = height - 134;
+                ctx.save();
+                ctx.fillStyle = 'rgba(28, 8, 22, 0.96)';
+                ctx.strokeStyle = '#ff007f';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(bannerX, bannerY, bannerW, 38, 7);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#fda4af';
+                ctx.font = '700 11px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                const errLines = wrapClueText(errorFlash.reason, Math.floor(bannerW / 7.8));
+                errLines.forEach((el, idx) => {
+                    ctx.fillText(el, width / 2, bannerY + 16 + idx * 14);
+                });
+                ctx.restore();
+            }
+
+            ctx.restore();
+        }
+
+        function render() {
+            ctx.save();
+            if (state.screenShake > 0) {
+                const dx = (Math.random() - 0.5) * state.screenShake;
+                const dy = (Math.random() - 0.5) * state.screenShake;
+                ctx.translate(dx, dy);
+            }
+
+            drawBackground();
+            drawFirewallAndTurret();
+            if (state.mode === 'link') {
+                drawLinkBoard();
+            } else {
+                drawEnemies();
+            }
+            drawEffects();
+
+            ctx.restore();
+        }
+<!-- ... existing code ... -->
+        function startGame() {
+            sound.init();
+
+            state.activePool = getFilteredPool();
+            if (state.activePool.length === 0) {
+                state.activePool = RHRT_DATABASE;
+            }
+            state.activeLinkPool = getFilteredLinkSets();
+
+            state.running = true;
+            state.score = 0;
+            state.wave = 1;
+            state.shield = 100;
+            state.combo = 1;
+            state.maxCombo = 1;
+            state.overdrive = 0;
+            state.enemies = [];
+            state.lockedEnemy = null;
+            state.linkBoard = null;
+            state.lasers = [];
+            state.particles = [];
+            state.floatingTexts = [];
+            state.shockwaves = [];
+            state.spawnTimer = 0.4;
+            state.enemiesSpawnedInWave = 0;
+            state.enemiesPerWave = 5;
+            state.bossActive = false;
+            state.startTime = performance.now();
+            state.correctKeystrokes = 0;
+            state.totalKeystrokes = 0;
+            state.wordHistory.clear();
+            state.usedWords.clear();
+            state.usedLinkSetIds.clear();
+
+            if (state.mode === 'link') {
+                createLinkBoard();
+                computeLinkBoardLayout();
+            }
+
+            startModal.classList.add('hidden');
+            gameOverModal.classList.add('hidden');
+            learningToast.classList.remove('visible');
+
+            updateHUD();
+
+            window.focus();
+            if ('ontouchstart' in window) {
+                document.getElementById('btnKeyboard').style.display = 'inline-block';
+                mobileInput.focus();
+            }
+        }
+<!-- ... existing code ... -->
+            const modeLabels = {
+                priority: '★ Notions Prioritaires',
+                all: 'Tous les Thèmes',
+                traps: 'Pièges QCM & Distinctions',
+                link: '🔗 Relier les Concepts'
+            };
+<!-- ... existing code ... -->
+        overdriveBox.addEventListener('click', () => {
+            triggerEmpOverdrive();
+        });
+
+        canvas.addEventListener('click', (e) => {
+            handleLinkCanvasClick(e.clientX, e.clientY);
+        });
+
+        document.getElementById('btnKeyboard').addEventListener('click', () => {
+            mobileInput.focus();
+        });
+<!-- ... existing code ... -->
+        window.addEventListener('keydown', (e) => {
+            if (!state.running) {
+                if (e.key === 'Enter' && !startModal.classList.contains('hidden')) {
+                    startGame();
+                }
+                return;
+            }
+
+            if (e.key === 'Escape') {
+                if (state.mode === 'link' && state.linkBoard) {
+                    state.linkBoard.selectedLeftIdx = null;
+                } else {
+                    state.lockedEnemy = null;
+                }
+                return;
+            }
+
+            if (e.key === 'Enter' || (e.key === ' ' && state.overdrive >= 100)) {
+                e.preventDefault();
+                triggerEmpOverdrive();
+                return;
+            }
+
+            if (state.mode === 'link' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+                if (handleLinkKey(e.key)) {
+                    e.preventDefault();
+                    return;
+                }
+            }
+
+            if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+                e.preventDefault();
+                handleTypedCharacter(e.key);
+            }
+        });
+
+        window.onload = function () {
+            requestAnimationFrame(gameLoop);
+        };
+    </script>
+</body>
+</html>
